@@ -56,6 +56,47 @@
     </div>
   </div>
 
+  <!-- Active Institutional Trials & School Cohorts Console -->
+  <div class="p-6 rounded-2xl bg-gradient-to-r from-blue-900/10 via-indigo-900/10 to-purple-900/10 border border-blue-500/20 dark:border-blue-500/30 bg-white dark:bg-slate-900 shadow-sm space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 text-[11px] font-bold">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          Active Institutional Trial
+        </div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">May and Steve College — UTME Mock 2026</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Official 45-minute CBT exam cohort &bull; 30 Student Slots (<code class="font-mono text-slate-700 dark:text-slate-300">May_and_Steve_1</code> to <code class="font-mono text-slate-700 dark:text-slate-300">May_and_Steve_30</code>) &bull; Auto-scaled 60 UTME Questions across 6 Faculties.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'monetization:staff_mock_query' %}?q=May_and_Steve" 
+           class="px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <span>Query 30 Students in Central Hub</span>
+        </a>
+        <a href="{% url 'practice:may_and_steve_results' %}" 
+           class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Official Live Broadsheet</span>
+        </a>
+        <a href="{% url 'practice:may_and_steve_export_csv' %}" 
+           class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Export CSV</span>
+        </a>
+        <a href="{% url 'practice:may_and_steve_intake' %}" 
+           target="_blank"
+           class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-1.5"
+           title="Student Intake Link">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <span>Intake Portal</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Admin View Navigation Tabs -->
   <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
     <button type="button" onclick="switchAdminTab('purchases')" id="tab-btn-purchases" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs transition">

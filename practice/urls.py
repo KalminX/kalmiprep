@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from . import views_trial
 
 app_name = "practice"
 
@@ -12,4 +13,8 @@ urlpatterns = [
     path("session/<int:session_id>/submit/<int:response_id>/", views.submit_answer, name="submit_answer"),
     path("session/<int:session_id>/finish/", views.finish_session, name="finish_session"),
     path("session/<int:session_id>/results/", views.session_results, name="session_results"),
+    # May and Steve Trial Routes
+    path("may-and-steve/", views_trial.may_and_steve_intake, name="may_and_steve_intake"),
+    path("may-and-steve/results/", views_trial.may_and_steve_results, name="may_and_steve_results"),
+    path("may-and-steve/export-csv/", views_trial.export_may_and_steve_csv, name="may_and_steve_export_csv"),
 ]

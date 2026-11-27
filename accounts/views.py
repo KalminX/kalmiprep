@@ -110,9 +110,15 @@ def logout_view(request):
     if request.headers.get("HX-Request"):
         response = HttpResponse(status=200)
         response["HX-Redirect"] = redirect_target
-        return response
+    else:
+        response = redirect(redirect_target)
 
-    return redirect(redirect_target)
+    # Invalidate caches & cookies across all modern browsers
+    response["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0"
+    response["Pragma"] = "no-cache"
+    response["Expires"] = "0"
+    response["Clear-Site-Data"] = '"cache", "storage"'
+    return response
 
 
 @login_required

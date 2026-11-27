@@ -87,7 +87,12 @@ class PaidTest(models.Model):
         blank=True,
         help_text="JSON mapping subject quotas, topic allocations, and target distribution",
     )
-    price_kobo = models.PositiveBigIntegerField(validators=[MinValueValidator(20000)], help_text="Minimum price: ₦200")
+    is_free = models.BooleanField(
+        default=False,
+        db_index=True,
+        help_text="Allow candidates to attempt this test for free without checkout fee",
+    )
+    price_kobo = models.PositiveBigIntegerField(default=0, help_text="Price in kobo (0 if free, or minimum ₦200 / 20,000 kobo)")
     question_count = models.PositiveSmallIntegerField(default=20, validators=[MinValueValidator(1)])
     time_limit_minutes = models.PositiveSmallIntegerField(default=30, validators=[MinValueValidator(1)])
     randomization = models.CharField(max_length=20, choices=Randomization.choices, default=Randomization.SHARED_SET)

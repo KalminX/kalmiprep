@@ -52,26 +52,118 @@
         <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Quick Test Logins (1-Click)</span>
-                <span class="text-[10px] text-brand-600 font-mono">Password: Password123!</span>
+                <span class="text-[10px] text-brand-600 font-mono">Passkey: kalmin</span>
             </div>
             <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="fillTestAccount('admin')" class="py-2 px-2.5 rounded-xl border border-purple-200 dark:border-purple-900/60 bg-purple-50/70 dark:bg-purple-950/30 text-purple-800 dark:text-purple-300 text-xs font-bold hover:bg-purple-100 transition flex flex-col items-center gap-0.5">
+                <button type="button" onclick="requestOneClickLogin('admin', 'Admin')" class="py-2 px-2.5 rounded-xl border border-purple-200 dark:border-purple-900/60 bg-purple-50/70 dark:bg-purple-950/30 text-purple-800 dark:text-purple-300 text-xs font-bold hover:bg-purple-100 transition flex flex-col items-center gap-0.5">
                     <span class="text-base">👑</span>
                     <span>Admin</span>
                 </button>
-                <button type="button" onclick="fillTestAccount('demo_teacher')" class="py-2 px-2.5 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 transition flex flex-col items-center gap-0.5">
+                <button type="button" onclick="requestOneClickLogin('demo_teacher', 'Teacher')" class="py-2 px-2.5 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 transition flex flex-col items-center gap-0.5">
                     <span class="text-base">🧑‍🏫</span>
                     <span>Teacher</span>
                 </button>
-                <button type="button" onclick="fillTestAccount('demo_student_01')" class="py-2 px-2.5 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 text-blue-800 dark:text-blue-300 text-xs font-bold hover:bg-blue-100 transition flex flex-col items-center gap-0.5">
+                <button type="button" onclick="requestOneClickLogin('demo_student_01', 'Student')" class="py-2 px-2.5 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 text-blue-800 dark:text-blue-300 text-xs font-bold hover:bg-blue-100 transition flex flex-col items-center gap-0.5">
                     <span class="text-base">🎓</span>
                     <span>Student</span>
                 </button>
             </div>
         </div>
 
+        <!-- 1-Click Passkey Pop-up Modal -->
+        <div id="login-passkey-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md transition-opacity duration-200">
+            <div class="relative w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-center">
+                
+                <button type="button" onclick="closePasskeyModal()" class="absolute top-4 right-4 p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-50 dark:bg-brand-950/80 text-brand-600 dark:text-brand-400 flex items-center justify-center shadow-inner">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+
+                <div class="space-y-1">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">1-Click Passkey Required</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        Enter the authorized passkey to activate 1-click login as <span id="modal-role-label" class="font-bold text-slate-700 dark:text-slate-200">Admin</span>.
+                    </p>
+                </div>
+
+                <div class="space-y-2 text-left">
+                    <label for="passkey-input" class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Passkey <span class="text-rose-500">*</span>
+                    </label>
+                    <input 
+                        type="password" 
+                        id="passkey-input" 
+                        placeholder="Enter passkey (kalmin)" 
+                        autocomplete="current-password"
+                        class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm px-4 py-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none font-mono"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();submitPasskey();}"
+                    />
+                    <p id="passkey-error" class="hidden text-xs text-rose-500 font-semibold flex items-center gap-1 mt-1">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Incorrect passkey. Please enter <strong>kalmin</strong>.</span>
+                    </p>
+                </div>
+
+                <button 
+                    type="button" 
+                    id="passkey-submit-btn"
+                    onclick="submitPasskey()" 
+                    class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2"
+                >
+                    <span>Authorize &amp; Log In</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
         <script>
-            function fillTestAccount(username) {
+            let targetUser = '';
+
+            function requestOneClickLogin(username, roleLabel) {
+                targetUser = username;
+                const modal = document.getElementById('login-passkey-modal');
+                const roleEl = document.getElementById('modal-role-label');
+                const errorEl = document.getElementById('passkey-error');
+                const input = document.getElementById('passkey-input');
+                
+                if (roleEl) roleEl.textContent = roleLabel;
+                if (errorEl) errorEl.classList.add('hidden');
+                if (input) {
+                    input.value = '';
+                    input.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/30');
+                }
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    if (input) input.focus();
+                }
+            }
+
+            function closePasskeyModal() {
+                const modal = document.getElementById('login-passkey-modal');
+                if (modal) modal.classList.add('hidden');
+            }
+
+            function submitPasskey() {
+                const input = document.getElementById('passkey-input');
+                const errorEl = document.getElementById('passkey-error');
+                const pass = (input ? input.value : '').trim();
+
+                if (pass.toLowerCase() === 'kalmin') {
+                    closePasskeyModal();
+                    executeLogin(targetUser);
+                } else {
+                    if (errorEl) errorEl.classList.remove('hidden');
+                    if (input) {
+                        input.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/30');
+                        input.focus();
+                    }
+                }
+            }
+
+            function executeLogin(username) {
                 const u = document.getElementById('username');
                 const p = document.getElementById('password');
                 if (u && p) {

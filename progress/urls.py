@@ -8,4 +8,5 @@ urlpatterns = [
     path("history/", views.session_history, name="session_history"),
     path("bookmarks/", views.bookmarks_list, name="bookmarks"),
     path("extractor-status/", views.extractor_status, name="extractor_status"),
+    path("live-scraper-badge/", views.live_scraper_badge, name="live_scraper_badge"),
 ]

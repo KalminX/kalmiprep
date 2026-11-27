@@ -90,21 +90,33 @@
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
       <div class="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
         <span class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold">4</span>
-        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Access &amp; Waiting Lobby</h2>
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Access, Pricing &amp; Waiting Lobby</h2>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-        <div>
-          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">{{ form.price_naira.label }}</label>
-          {{ form.price_naira }}
-          <p class="text-[11px] text-slate-400 mt-1">Min ₦200 • 80% to teacher wallet, 20% platform</p>
-          {% for error in form.price_naira.errors %}<p class="text-xs text-rose-600 mt-1">{{ error }}</p>{% endfor %}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+        <!-- Pricing Toggle & Amount -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-900 dark:text-white">
+            {{ form.is_free }}
+            <span>Make this test Free (No payment required)</span>
+          </label>
+          <p class="text-[11px] text-slate-500">Students can join directly without paying a fee.</p>
+
+          <div id="price-input-container">
+            <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">{{ form.price_naira.label }}</label>
+            {{ form.price_naira }}
+            <p class="text-[11px] text-slate-400 mt-1">Min ₦200 • 80% to your teacher wallet, 20% platform share</p>
+            {% for error in form.price_naira.errors %}<p class="text-xs text-rose-600 mt-1">{{ error }}</p>{% endfor %}
+          </div>
         </div>
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+
+        <!-- Waiting Lobby Toggle -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
           <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-900 dark:text-white">
             {{ form.requires_approval }}
             <span>Require Invigilator Unlock (Lobby)</span>
           </label>
-          <p class="text-[11px] text-slate-500 mt-1">Students wait in lobby until you click Unlock Exam.</p>
+          <p class="text-[11px] text-slate-500 mt-1">Students wait in lobby until you click "Unlock Exam" from your teacher dashboard or leaderboard.</p>
         </div>
       </div>
     </div>
@@ -145,6 +157,23 @@
           });
         });
       }
+    }
+
+    // Toggle price input visibility when "is_free" checkbox changes
+    const isFreeCheckbox = document.querySelector('input[name="is_free"]');
+    const priceContainer = document.getElementById("price-input-container");
+    if (isFreeCheckbox && priceContainer) {
+      const togglePriceVisibility = () => {
+        if (isFreeCheckbox.checked) {
+          priceContainer.style.opacity = "0.4";
+          priceContainer.style.pointerEvents = "none";
+        } else {
+          priceContainer.style.opacity = "1";
+          priceContainer.style.pointerEvents = "auto";
+        }
+      };
+      isFreeCheckbox.addEventListener("change", togglePriceVisibility);
+      togglePriceVisibility();
     }
   })();
 </script>

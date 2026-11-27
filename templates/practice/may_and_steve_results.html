@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}May &amp; Steve CBT Broadsheet &amp; Scores | KalmiPrep{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+  
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div>
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
+        May &amp; Steve School Admin
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold mt-1 text-slate-900 dark:text-white">
+        May &amp; Steve Student Results &amp; Broadsheet
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">
+        Real-time score tracking, candidate rankings, and subject breakdown for 30 students.
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a 
+        href="{% url 'practice:may_and_steve_export_csv' %}" 
+        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm"
+      >
+        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Download Broadsheet (CSV)
+      </a>
+      <a 
+        href="{% url 'practice:may_and_steve_intake' %}" 
+        target="_blank"
+        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition shadow-sm"
+      >
+        <span>Student Link</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Realtime 3-Metric Overview Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+      <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Total Enrolled Slots</div>
+      <div class="text-2xl font-black mt-1 text-slate-900 dark:text-white">{{ total_students }}</div>
+      <div class="text-[11px] text-slate-500 mt-0.5">May_and_Steve_1 to 30</div>
+    </div>
+    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+      <div class="text-[11px] uppercase tracking-wider text-blue-500 font-bold">Started Exams</div>
+      <div class="text-2xl font-black mt-1 text-blue-600 dark:text-blue-400">{{ total_started }}</div>
+      <div class="text-[11px] text-slate-500 mt-0.5">Active or submitted candidates</div>
+    </div>
+    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+      <div class="text-[11px] uppercase tracking-wider text-emerald-500 font-bold">Completed &amp; Scored</div>
+      <div class="text-2xl font-black mt-1 text-emerald-600 dark:text-emerald-400">{{ total_completed }}</div>
+      <div class="text-[11px] text-slate-500 mt-0.5">Finished all 180 questions</div>
+    </div>
+  </div>
+
+  <!-- Student Results Table -->
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 font-bold uppercase tracking-wider">
+          <tr>
+            <th class="py-3.5 px-4 w-12 text-center">Rank</th>
+            <th class="py-3.5 px-4">Username</th>
+            <th class="py-3.5 px-4">Candidate Full Name</th>
+            <th class="py-3.5 px-4">Status</th>
+            <th class="py-3.5 px-4">UTME Score (/400)</th>
+            <th class="py-3.5 px-4">Score (%)</th>
+            <th class="py-3.5 px-4">Subject Breakdown</th>
+            <th class="py-3.5 px-4">Time Spent</th>
+            <th class="py-3.5 px-4 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
+          {% for r in rows %}
+          <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-4 text-center font-extrabold text-slate-700 dark:text-slate-300">
+              {{ r.rank }}
+            </td>
+            <td class="py-3.5 px-4 font-mono font-bold text-brand-600 dark:text-brand-400">
+              {{ r.username }}
+            </td>
+            <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">
+              {{ r.full_name }}
+            </td>
+            <td class="py-3.5 px-4">
+              {% if r.status == "Completed" %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  Completed
+                </span>
+              {% elif r.status == "In Progress" %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 animate-pulse">
+                  In Progress
+                </span>
+              {% else %}
+                <span class="text-slate-400">Not Started</span>
+              {% endif %}
+            </td>
+            <td class="py-3.5 px-4 font-extrabold text-sm text-slate-900 dark:text-white">
+              {{ r.score_400 }}
+            </td>
+            <td class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">
+              {{ r.percentage }}
+            </td>
+            <td class="py-3.5 px-4">
+              {% if r.subject_breakdown %}
+                <div class="flex flex-wrap gap-1">
+                  {% for sb in r.subject_breakdown %}
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                      {{ sb.subject.code|default:sb.subject.name }}: <strong>{{ sb.score_100 }}%</strong>
+                    </span>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <span class="text-slate-400">—</span>
+              {% endif %}
+            </td>
+            <td class="py-3.5 px-4 text-slate-500">
+              {{ r.time_spent }}
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              {% if r.session %}
+                <a 
+                  href="{% url 'practice:session_results' r.session.id %}" 
+                  class="text-[11px] font-bold text-brand-600 hover:text-brand-700 underline"
+                  target="_blank"
+                >
+                  View Details
+                </a>
+              {% else %}
+                <span class="text-slate-400">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -2,10 +2,11 @@ import os
 import json
 import time
 from pathlib import Path
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import render, redirect
 from django.core.paginator import Paginator
 from django.db.models import Sum, Count, Q
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse, HttpResponseForbidden
 
 from practice.models import PracticeSession, PracticeQuestionResponse
 from progress.models import Bookmark, TopicMastery
@@ -18,9 +19,15 @@ STEM_TARGETS = {
     "physics": {"name": "Physics", "target_q": 5315, "target_pages": 1048},
     "chemistry": {"name": "Chemistry", "target_q": 4783, "target_pages": 943},
     "biology": {"name": "Biology", "target_q": 5418, "target_pages": 1079},
+    "economics": {"name": "Economics", "target_q": 200, "target_pages": 40},
+    "government": {"name": "Government", "target_q": 200, "target_pages": 40},
+    "literature-in-english": {"name": "Literature in English", "target_q": 200, "target_pages": 40},
+    "commerce": {"name": "Commerce", "target_q": 200, "target_pages": 40},
+    "accounts-principles-of-accounts": {"name": "Principles of Accounts", "target_q": 200, "target_pages": 40},
+    "christian-religious-knowledge-crk": {"name": "Christian Religious Knowledge", "target_q": 200, "target_pages": 40},
 }
-TOTAL_TARGET_QUESTIONS = 29811
-TOTAL_TARGET_PAGES = 5937
+TOTAL_TARGET_QUESTIONS = 31011
+TOTAL_TARGET_PAGES = 6177
 
 
 def _get_student_filter(request):
@@ -92,6 +99,10 @@ def dashboard(request):
 
     # Active/pending class assignments for enrolled student
     class_assignments = []
+    institutional_trials = []
+    created_tests = []
+    is_staff_or_teacher = False
+
     if request.user.is_authenticated:
         from classrooms.models import ClassAssignment
         class_assignments = (
@@ -101,10 +112,43 @@ def dashboard(request):
             .order_by("due_at", "-created_at")[:4]
         )
 
+        is_staff_or_teacher = request.user.is_staff or hasattr(request.user, "teacher_profile")
+        if is_staff_or_teacher:
+            from django.contrib.auth import get_user_model
+            from monetization.models import PaidTest
+            User = get_user_model()
+
+            ms_users = User.objects.filter(username__startswith="May_and_Steve_")
+            ms_total = ms_users.count()
+            if ms_total > 0:
+                ms_sessions = PracticeSession.objects.filter(title__icontains="May and Steve")
+                ms_completed = ms_sessions.filter(status=PracticeSession.Status.COMPLETED).count()
+                ms_in_progress = ms_sessions.filter(status=PracticeSession.Status.IN_PROGRESS).count()
+                ms_not_started = max(0, ms_total - (ms_completed + ms_in_progress))
+                institutional_trials.append({
+                    "name": "May and Steve College",
+                    "exam_title": "May and Steve College UTME Mock 2026",
+                    "total_students": ms_total,
+                    "completed": ms_completed,
+                    "in_progress": ms_in_progress,
+                    "not_started": ms_not_started,
+                    "results_url": "/practice/may-and-steve/results/",
+                    "intake_url": "/practice/may-and-steve/",
+                    "csv_url": "/practice/may-and-steve/export-csv/",
+                })
+
+            if request.user.is_staff:
+                created_tests = PaidTest.objects.all().select_related("teacher").order_by("-created_at")[:6]
+            elif hasattr(request.user, "teacher_profile"):
+                created_tests = PaidTest.objects.filter(teacher=request.user.teacher_profile).order_by("-created_at")[:6]
+
     context = {
         "recent_sessions": recent_sessions,
         "active_session": active_session,
         "class_assignments": class_assignments,
+        "is_staff_or_teacher": is_staff_or_teacher,
+        "institutional_trials": institutional_trials,
+        "created_tests": created_tests,
         "total_sessions_count": total_sessions_count,
         "total_time_minutes": total_time_minutes,
         "total_questions_answered": total_questions_answered,
@@ -191,7 +235,14 @@ def extractor_status(request):
     """
     Real-time progress telemetry and ETA endpoint for the past questions extraction engine.
     Supports JSON output and rich HTML visual dashboard with auto-polling.
+    Restricted to platform administrators and staff members only.
     """
+    if not (request.user.is_authenticated and request.user.is_staff):
+        if request.headers.get("Accept") == "application/json" or request.GET.get("format") == "json":
+            return JsonResponse({"detail": "Administrator access required."}, status=403)
+        messages.error(request, "Access restricted to platform administrators.")
+        return redirect("accounts:login")
+
     import datetime
     import re
 
@@ -438,3 +489,49 @@ def extractor_status(request):
         return JsonResponse(data)
 
     return render(request, "progress/extractor_status.html", data)
+
+
+def live_scraper_badge(request):
+    """
+    Lightweight HTMX snippet polled by the navbar to display live question extraction progress.
+    Restricted to platform administrators and staff members only.
+    """
+    if not (request.user.is_authenticated and request.user.is_staff):
+        return HttpResponse("", content_type="text/html")
+
+    from django.conf import settings
+    dataset_dir_setting = getattr(settings, "SCRAPER_DATASET_DIR", None)
+    if dataset_dir_setting:
+        dataset_dir = Path(dataset_dir_setting)
+    else:
+        container_dir = Path("/app/myschool_dataset")
+        host_dir = Path("/home/kalmin/startups/myschool-past-questions-scraper/myschool_dataset")
+        dataset_dir = container_dir if container_dir.exists() else host_dir
+
+    telemetry_file = dataset_dir / "scraper_telemetry.json"
+    telemetry = {}
+    is_active = False
+    status_text = "Idle"
+    pct = 0
+    scraped_count = 0
+
+    if telemetry_file.exists():
+        try:
+            with open(telemetry_file, "r", encoding="utf-8") as f:
+                telemetry = json.load(f)
+                last_hb = telemetry.get("last_heartbeat", 0)
+                is_active = (time.time() - last_hb) < 60
+                status_text = telemetry.get("status_text", "Scraping")
+                pct = telemetry.get("progress_percentage", 0)
+                scraped_count = telemetry.get("total_scraped", 0)
+        except Exception:
+            pass
+
+    return render(request, "progress/components/live_scraper_badge.html", {
+        "is_active": is_active,
+        "status_text": status_text,
+        "percent": pct,
+        "scraped_count": scraped_count,
+        "current_subject": telemetry.get("current_subject", ""),
+    })
+

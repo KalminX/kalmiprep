@@ -185,6 +185,18 @@ class Command(BaseCommand):
                     subject = subjects_map.get("english-language")
                 elif "bio" in raw_subj:
                     subject = subjects_map.get("biology")
+                elif "econ" in raw_subj:
+                    subject = subjects_map.get("economics")
+                elif "gov" in raw_subj:
+                    subject = subjects_map.get("government")
+                elif "lit" in raw_subj:
+                    subject = subjects_map.get("literature-in-english")
+                elif "comm" in raw_subj:
+                    subject = subjects_map.get("commerce")
+                elif "acc" in raw_subj:
+                    subject = subjects_map.get("accounts-principles-of-accounts")
+                elif "crk" in raw_subj or "crs" in raw_subj:
+                    subject = subjects_map.get("christian-religious-knowledge-crk")
 
             if not subject:
                 self.stdout.write(self.style.WARNING(f"Skipping unknown subject: {raw_subj}"))

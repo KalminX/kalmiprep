@@ -43,7 +43,20 @@ class InvitationAccountForm(forms.Form):
 
 
 class PaidTestForm(forms.ModelForm):
-    price_naira = forms.DecimalField(min_value=Decimal("200"), decimal_places=2, max_digits=10, label="Price (₦)")
+    is_free = forms.BooleanField(
+        required=False,
+        initial=False,
+        label="Free Test",
+        help_text="Check to offer this test for free (no payment required).",
+    )
+    price_naira = forms.DecimalField(
+        required=False,
+        initial=Decimal("200.00"),
+        decimal_places=2,
+        max_digits=10,
+        label="Price (₦)",
+        help_text="Minimum ₦200 if paid",
+    )
     topics = forms.ModelMultipleChoiceField(queryset=Topic.objects.none(), widget=forms.CheckboxSelectMultiple)
     exam_structure = forms.ChoiceField(
         choices=PaidTest.ExamStructure.choices,
@@ -65,6 +78,7 @@ class PaidTestForm(forms.ModelForm):
             "description",
             "exam_structure",
             "topics",
+            "is_free",
             "price_naira",
             "question_count",
             "time_limit_minutes",
@@ -84,10 +98,31 @@ class PaidTestForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["topics"].queryset = Topic.objects.select_related("subject").order_by("subject__name", "order", "name")
         self.fields["topics"].label_from_instance = lambda topic: f"{topic.subject.name} — {topic.name}"
+        if self.instance and self.instance.pk:
+            self.fields["price_naira"].initial = self.instance.price_naira
+            self.fields["is_free"].initial = self.instance.is_free
+
+    def clean(self):
+        cleaned_data = super().clean()
+        is_free = cleaned_data.get("is_free", False)
+        price_naira = cleaned_data.get("price_naira")
+
+        if is_free:
+            cleaned_data["price_naira"] = Decimal("0.00")
+        else:
+            if price_naira is None or price_naira < Decimal("200.00"):
+                self.add_error("price_naira", "Paid tests require a minimum price of ₦200.00.")
+
+        return cleaned_data
 
     def save(self, commit=True):
         instance = super().save(commit=False)
-        instance.price_kobo = int(self.cleaned_data["price_naira"] * 100)
+        is_free = self.cleaned_data.get("is_free", False)
+        instance.is_free = is_free
+        if is_free:
+            instance.price_kobo = 0
+        else:
+            instance.price_kobo = int(self.cleaned_data["price_naira"] * 100)
         if not instance.exam_structure:
             instance.exam_structure = PaidTest.ExamStructure.SINGLE_SUBJECT
         if not instance.blueprint_config:

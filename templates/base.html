@@ -29,13 +29,14 @@
     }
   </script>
 
+  {% if not user.is_authenticated %}
   <!-- Speculative Pre-rendering Engine for Instant Navigation (Chrome, Edge, Android) -->
   <script type="speculationrules">
   {
     "prefetch": [
       {
         "source": "list",
-        "urls": ["{% url 'core:landing' %}", "{% url 'curriculum:subject_list' %}", "{% url 'practice:setup' %}", "{% url 'questions:question_list' %}", "{% url 'progress:dashboard' %}", "{% url 'progress:extractor_status' %}"]
+        "urls": ["{% url 'core:landing' %}", "{% url 'curriculum:subject_list' %}", "{% url 'practice:setup' %}", "{% url 'questions:question_list' %}", "{% url 'progress:dashboard' %}"]
       },
       {
         "where": {
@@ -43,6 +44,8 @@
             { "href_matches": "/*" },
             { "not": { "href_matches": "/admin/*" } },
             { "not": { "href_matches": "/practice/session/*" } },
+            { "not": { "href_matches": "/practice/may-and-steve/*" } },
+            { "not": { "href_matches": "/progress/extractor-status/*" } },
             { "not": { "href_matches": "/accounts/*" } }
           ]
         },
@@ -51,6 +54,7 @@
     ]
   }
   </script>
+  {% endif %}
 
   {% block extra_head %}{% endblock %}
 </head>

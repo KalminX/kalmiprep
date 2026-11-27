@@ -1,40 +1,75 @@
 {% extends "base.html" %}
 {% block title %}Central Mock Exams &amp; Submissions Console | KalmiPrep Staff{% endblock %}
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-    <div>
-      <div class="flex items-center gap-2">
-        <a href="{% url 'monetization:admin_earnings' %}" class="text-xs font-bold text-brand-600 dark:text-brand-400">← Staff Dashboard</a>
-        <span class="text-xs text-slate-400">•</span>
-        <span class="text-xs font-semibold text-slate-500">Superadmin Exam Intelligence</span>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+  <!-- Top Navigation & Action Header -->
+  <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+    <div class="min-w-0">
+      <div class="flex items-center gap-2 mb-1">
+        <a href="{% url 'monetization:admin_earnings' %}" class="inline-flex items-center gap-1 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span>Staff Dashboard</span>
+        </a>
+        <span class="text-xs text-slate-300 dark:text-slate-700">•</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Superadmin Exam Intelligence</span>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold mt-1 text-slate-900 dark:text-white">Central Mock Exams Query Hub</h1>
-      <p class="text-sm text-slate-500 mt-1">Audit, query, and inspect any test, candidate, paper type permutation, and submission across all registered schools.</p>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Central Mock Exams Query Hub</h1>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">
+        Audit, query, and inspect any test, candidate, paper type permutation, and submission across all registered schools.
+      </p>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="grid grid-cols-1 sm:grid-cols-3 md:flex md:flex-wrap items-center gap-2 shrink-0">
+      <a href="{% url 'practice:may_and_steve_results' %}"
+         class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition min-h-[40px]">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>May &amp; Steve Broadsheet</span>
+      </a>
       <a href="{% url 'monetization:staff_mock_export_csv' %}?q={{ filters.q }}&teacher_id={{ filters.teacher_id }}&test_id={{ filters.test_id }}&paper_type={{ filters.paper_type }}&exam_structure={{ filters.exam_structure }}&status={{ filters.status }}"
-         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-        Export Query to CSV
+         class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition min-h-[40px]">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>Export CSV</span>
       </a>
       <a href="{% url 'monetization:staff_mock_query_api' %}?q={{ filters.q }}&teacher_id={{ filters.teacher_id }}&test_id={{ filters.test_id }}&paper_type={{ filters.paper_type }}&exam_structure={{ filters.exam_structure }}&status={{ filters.status }}"
          target="_blank"
-         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition">
-        REST JSON API
+         class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 transition min-h-[40px]">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        <span>REST JSON API</span>
       </a>
     </div>
   </div>
 
+  <!-- Quick Filter Chips -->
+  <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+    <a href="{% url 'monetization:staff_mock_query' %}"
+       class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 {% if not filters.q and not filters.teacher_id and not filters.status %}bg-brand-600 text-white shadow-sm{% else %}bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50{% endif %}">
+      All Candidates &amp; Tests
+    </a>
+    <a href="{% url 'monetization:staff_mock_query' %}?q=May_and_Steve"
+       class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 {% if 'May_and_Steve' in filters.q %}bg-blue-600 text-white shadow-sm{% else %}bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50{% endif %}">
+      🏫 May &amp; Steve College (30 Candidates)
+    </a>
+    <a href="{% url 'monetization:staff_mock_query' %}?status=COMPLETED"
+       class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 {% if filters.status == 'COMPLETED' %}bg-emerald-600 text-white shadow-sm{% else %}bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50{% endif %}">
+      ✅ Completed Submissions
+    </a>
+    <a href="{% url 'monetization:staff_mock_query' %}?status=IN_PROGRESS"
+       class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 {% if filters.status == 'IN_PROGRESS' %}bg-amber-600 text-white shadow-sm{% else %}bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50{% endif %}">
+      ⏳ In Progress
+    </a>
+  </div>
+
   <!-- Search & Advanced Filter Console -->
-  <form method="get" class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
-    <div class="lg:col-span-2">
-      <label class="block font-semibold mb-1 text-slate-600 dark:text-slate-400">Search</label>
-      <input type="text" name="q" value="{{ filters.q }}" placeholder="Student name, email, PIN, ref, title..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+  <form method="get" class="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs shadow-sm">
+    <div class="sm:col-span-2 lg:col-span-2">
+      <label class="block font-bold mb-1.5 text-slate-700 dark:text-slate-300">Search Query</label>
+      <div class="relative">
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="Candidate name, email, PIN, reference..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
+      </div>
     </div>
     <div>
-      <label class="block font-semibold mb-1 text-slate-600 dark:text-slate-400">School / Teacher</label>
-      <select name="teacher_id" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+      <label class="block font-bold mb-1.5 text-slate-700 dark:text-slate-300">School / Teacher</label>
+      <select name="teacher_id" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
         <option value="">All Schools &amp; Tutors</option>
         {% for t in teachers %}
         <option value="{{ t.id }}" {% if filters.teacher_id == t.id|stringformat:"s" %}selected{% endif %}>{{ t.display_name }} ({{ t.get_kind_display }})</option>
@@ -42,8 +77,17 @@
       </select>
     </div>
     <div>
-      <label class="block font-semibold mb-1 text-slate-600 dark:text-slate-400">Paper Type</label>
-      <select name="paper_type" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+      <label class="block font-bold mb-1.5 text-slate-700 dark:text-slate-300">Test / Assessment</label>
+      <select name="test_id" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+        <option value="">All Tests &amp; Mocks</option>
+        {% for test_item in tests %}
+        <option value="{{ test_item.id }}" {% if filters.test_id == test_item.id|stringformat:"s" %}selected{% endif %}>{{ test_item.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block font-bold mb-1.5 text-slate-700 dark:text-slate-300">Paper Type</label>
+      <select name="paper_type" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
         <option value="">All Paper Types</option>
         {% for code, label in paper_type_choices %}
         <option value="{{ code }}" {% if filters.paper_type == code %}selected{% endif %}>{{ label }}</option>
@@ -51,106 +95,209 @@
       </select>
     </div>
     <div>
-      <label class="block font-semibold mb-1 text-slate-600 dark:text-slate-400">Exam Structure</label>
-      <select name="exam_structure" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
-        <option value="">All Structures</option>
-        {% for code, label in exam_structures %}
-        <option value="{{ code }}" {% if filters.exam_structure == code %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div>
-      <label class="block font-semibold mb-1 text-slate-600 dark:text-slate-400">Status</label>
-      <select name="status" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+      <label class="block font-bold mb-1.5 text-slate-700 dark:text-slate-300">Status</label>
+      <select name="status" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
         <option value="">All Statuses</option>
         <option value="COMPLETED" {% if filters.status == "COMPLETED" %}selected{% endif %}>Completed Only</option>
         <option value="IN_PROGRESS" {% if filters.status == "IN_PROGRESS" %}selected{% endif %}>In Progress</option>
         <option value="NOT_STARTED" {% if filters.status == "NOT_STARTED" %}selected{% endif %}>Not Started</option>
       </select>
     </div>
-    <div class="lg:col-span-6 flex items-center justify-between pt-2">
-      <span class="text-xs text-slate-500 font-semibold">{{ total_count }} total record{{ total_count|pluralize }} match query</span>
+
+    <!-- Form Bottom Bar -->
+    <div class="sm:col-span-2 lg:col-span-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
       <div class="flex items-center gap-2">
-        <a href="{% url 'monetization:staff_mock_query' %}" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-50">Reset</a>
-        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold hover:bg-brand-700">Apply Filter</button>
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 font-bold text-[10px]">
+          {{ total_count }}
+        </span>
+        <span class="text-xs text-slate-500 font-medium">record{{ total_count|pluralize }} match query</span>
+      </div>
+      <div class="grid grid-cols-2 sm:flex items-center gap-2">
+        <a href="{% url 'monetization:staff_mock_query' %}" class="px-4 py-2 text-center rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition">Reset</a>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold hover:bg-brand-700 shadow-sm transition">Apply Filter</button>
       </div>
     </div>
   </form>
 
-  <!-- Query Results Table -->
-  <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-    <table class="w-full text-left text-xs">
-      <thead class="bg-slate-50 dark:bg-slate-800/70 uppercase tracking-wider text-slate-500">
+  <!-- Mobile Cards View (< 768px) -->
+  <div class="block md:hidden space-y-3">
+    {% for purchase in page_obj %}
+    <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-3">
+      
+      <!-- Top: Student Name + Status Badge -->
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+              {% if purchase.candidate_number %}#{{ purchase.candidate_number }}{% else %}—{% endif %}
+            </span>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">
+              {{ purchase.buyer_name }}
+            </h3>
+          </div>
+          <p class="text-[11px] text-slate-400 font-mono truncate mt-0.5">{{ purchase.buyer_email }}</p>
+        </div>
+        <div class="shrink-0 flex flex-col items-end gap-1">
+          {% if not purchase.practice_session %}
+          <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">Not started</span>
+          {% elif purchase.practice_session.status == "COMPLETED" %}
+          <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">Completed</span>
+          {% elif purchase.practice_session.status == "IN_PROGRESS" %}
+          <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">In Progress</span>
+          {% else %}
+          <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ purchase.practice_session.get_status_display }}</span>
+          {% endif %}
+
+          {% if purchase.paper_type == "TYPE_A" %}
+          <span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800">Type A</span>
+          {% elif purchase.paper_type == "TYPE_B" %}
+          <span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-blue-50 text-blue-800 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800">Type B</span>
+          {% elif purchase.paper_type == "TYPE_C" %}
+          <span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">Type C</span>
+          {% else %}
+          <span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-purple-50 text-purple-800 border border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800">Type D</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Test & School Meta -->
+      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs space-y-0.5">
+        <div class="font-semibold text-slate-800 dark:text-slate-200 truncate">{{ purchase.test.title }}</div>
+        <div class="text-[11px] text-slate-500 truncate">{{ purchase.teacher.display_name }} ({{ purchase.teacher.get_kind_display }})</div>
+      </div>
+
+      <!-- Metrics Grid (Score %, UTME 400, Time) -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <span class="text-[10px] text-slate-400 font-semibold uppercase block">Score</span>
+          <span class="text-xs font-bold text-slate-900 dark:text-white tabular-nums">
+            {% if purchase.practice_session and purchase.practice_session.status == "COMPLETED" %}
+            {{ purchase.practice_session.percentage|floatformat:1 }}%
+            {% else %}—{% endif %}
+          </span>
+        </div>
+        <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <span class="text-[10px] text-slate-400 font-semibold uppercase block">UTME 400</span>
+          <span class="text-xs font-extrabold text-brand-600 dark:text-brand-400 tabular-nums">
+            {% if purchase.practice_session and purchase.practice_session.status == "COMPLETED" and purchase.practice_session.mode == "JAMB_FULL_MOCK" %}
+            {{ purchase.practice_session.score_out_of_400 }}/400
+            {% else %}—{% endif %}
+          </span>
+        </div>
+        <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <span class="text-[10px] text-slate-400 font-semibold uppercase block">Time Spent</span>
+          <span class="text-xs font-bold text-slate-700 dark:text-slate-300 tabular-nums font-mono">
+            {% if purchase.practice_session %}{{ purchase.practice_session.formatted_time_spent }}{% else %}--:--{% endif %}
+          </span>
+        </div>
+      </div>
+
+      <!-- Footer & Action -->
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+        <span class="text-[11px] text-slate-400 tabular-nums">
+          {% if purchase.completed_at %}
+          {{ purchase.completed_at|date:"M j, H:i" }}
+          {% elif purchase.practice_session.completed_at %}
+          {{ purchase.practice_session.completed_at|date:"M j, H:i" }}
+          {% else %}Not completed{% endif %}
+        </span>
+        {% if purchase.practice_session %}
+        <a href="{% url 'monetization:candidate_detail' purchase.test.share_code purchase.id %}" target="_blank" class="inline-flex items-center gap-1 font-bold text-brand-600 dark:text-brand-400 hover:underline">
+          <span>Audit Sheet</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+        {% else %}
+        <span class="text-slate-400 text-[11px]">No attempt yet</span>
+        {% endif %}
+      </div>
+
+    </div>
+    {% empty %}
+    <div class="p-8 text-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 text-xs">
+      No mock exam attempts matching your criteria.
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Desktop / Tablet Table View (>= 768px) -->
+  <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+    <table class="w-full text-left text-xs min-w-[860px]">
+      <thead class="bg-slate-50 dark:bg-slate-800/70 uppercase tracking-wider text-slate-500 font-bold border-b border-slate-200/80 dark:border-slate-800">
         <tr>
-          <th class="px-4 py-3">Cand #</th>
+          <th class="px-4 py-3 whitespace-nowrap w-16">Cand #</th>
           <th class="px-4 py-3">Student</th>
           <th class="px-4 py-3">School / Test</th>
-          <th class="px-4 py-3">Paper</th>
-          <th class="px-4 py-3">Status</th>
-          <th class="px-4 py-3 text-right">Score (%)</th>
-          <th class="px-4 py-3 text-right">UTME 400</th>
-          <th class="px-4 py-3 text-right">Duration</th>
-          <th class="px-4 py-3 text-right">Completed</th>
-          <th class="px-4 py-3 text-right">Actions</th>
+          <th class="px-4 py-3 whitespace-nowrap">Paper</th>
+          <th class="px-4 py-3 whitespace-nowrap">Status</th>
+          <th class="px-4 py-3 text-right whitespace-nowrap">Score (%)</th>
+          <th class="px-4 py-3 text-right whitespace-nowrap">UTME 400</th>
+          <th class="px-4 py-3 text-right whitespace-nowrap">Duration</th>
+          <th class="px-4 py-3 text-right whitespace-nowrap">Completed</th>
+          <th class="px-4 py-3 text-right whitespace-nowrap">Actions</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
         {% for purchase in page_obj %}
-        <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-          <td class="px-4 py-3 font-mono font-bold text-slate-500">{% if purchase.candidate_number %}#{{ purchase.candidate_number }}{% else %}—{% endif %}</td>
-          <td class="px-4 py-3">
-            <div class="font-bold text-slate-900 dark:text-white">{{ purchase.buyer_name }}</div>
-            <div class="text-slate-400 font-mono">{{ purchase.buyer_email }}</div>
+        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+          <td class="px-4 py-3 font-mono font-bold text-slate-500 whitespace-nowrap">
+            {% if purchase.candidate_number %}#{{ purchase.candidate_number }}{% else %}—{% endif %}
           </td>
           <td class="px-4 py-3">
-            <div class="font-semibold text-slate-800 dark:text-slate-200">{{ purchase.test.title }}</div>
-            <div class="text-slate-400">{{ purchase.teacher.display_name }} ({{ purchase.teacher.get_kind_display }})</div>
+            <div class="font-bold text-slate-900 dark:text-white truncate max-w-[180px]">{{ purchase.buyer_name }}</div>
+            <div class="text-slate-400 font-mono text-[11px] truncate max-w-[180px]">{{ purchase.buyer_email }}</div>
           </td>
           <td class="px-4 py-3">
+            <div class="font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[220px]">{{ purchase.test.title }}</div>
+            <div class="text-slate-400 text-[11px] truncate max-w-[220px]">{{ purchase.teacher.display_name }} ({{ purchase.teacher.get_kind_display }})</div>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">
             {% if purchase.paper_type == "TYPE_A" %}
-            <span class="inline-flex px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">Type A</span>
+            <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">Type A</span>
             {% elif purchase.paper_type == "TYPE_B" %}
-            <span class="inline-flex px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300">Type B</span>
+            <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300">Type B</span>
             {% elif purchase.paper_type == "TYPE_C" %}
-            <span class="inline-flex px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">Type C</span>
+            <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">Type C</span>
             {% else %}
-            <span class="inline-flex px-2 py-0.5 rounded font-bold bg-purple-100 text-purple-800 dark:bg-purple-950/40 dark:text-purple-300">Type D</span>
+            <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 dark:bg-purple-950/40 dark:text-purple-300">Type D</span>
             {% endif %}
           </td>
-          <td class="px-4 py-3">
+          <td class="px-4 py-3 whitespace-nowrap">
             {% if not purchase.practice_session %}
-            <span class="text-slate-400">Not started</span>
+            <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Not started</span>
             {% elif purchase.practice_session.status == "COMPLETED" %}
-            <span class="text-emerald-600 font-semibold">Completed</span>
+            <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">Completed</span>
             {% elif purchase.practice_session.status == "IN_PROGRESS" %}
-            <span class="text-amber-600 font-semibold">In Progress</span>
+            <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">In Progress</span>
             {% else %}
             <span class="text-slate-500">{{ purchase.practice_session.get_status_display }}</span>
             {% endif %}
           </td>
-          <td class="px-4 py-3 text-right tabular-nums font-bold">
+          <td class="px-4 py-3 text-right tabular-nums font-bold whitespace-nowrap">
             {% if purchase.practice_session and purchase.practice_session.status == "COMPLETED" %}
             {{ purchase.practice_session.percentage|floatformat:1 }}%
             {% else %}—{% endif %}
           </td>
-          <td class="px-4 py-3 text-right tabular-nums font-extrabold text-brand-600">
+          <td class="px-4 py-3 text-right tabular-nums font-extrabold text-brand-600 dark:text-brand-400 whitespace-nowrap">
             {% if purchase.practice_session and purchase.practice_session.status == "COMPLETED" and purchase.practice_session.mode == "JAMB_FULL_MOCK" %}
             {{ purchase.practice_session.score_out_of_400 }}/400
             {% else %}—{% endif %}
           </td>
-          <td class="px-4 py-3 text-right tabular-nums text-slate-500">
+          <td class="px-4 py-3 text-right tabular-nums text-slate-500 font-mono whitespace-nowrap">
             {% if purchase.practice_session %}{{ purchase.practice_session.formatted_time_spent }}{% else %}--:--{% endif %}
           </td>
-          <td class="px-4 py-3 text-right text-slate-500 tabular-nums">
+          <td class="px-4 py-3 text-right text-slate-500 tabular-nums whitespace-nowrap text-[11px]">
             {% if purchase.completed_at %}
             {{ purchase.completed_at|date:"M j, H:i" }}
             {% elif purchase.practice_session.completed_at %}
             {{ purchase.practice_session.completed_at|date:"M j, H:i" }}
             {% else %}—{% endif %}
           </td>
-          <td class="px-4 py-3 text-right">
+          <td class="px-4 py-3 text-right whitespace-nowrap">
             {% if purchase.practice_session %}
-            <a href="{% url 'monetization:candidate_detail' purchase.test.share_code purchase.id %}" target="_blank" class="font-bold text-brand-600 hover:text-brand-700">Audit Sheet →</a>
+            <a href="{% url 'monetization:candidate_detail' purchase.test.share_code purchase.id %}" target="_blank" class="inline-flex items-center gap-1 font-bold text-brand-600 dark:text-brand-400 hover:underline">
+              <span>Audit Sheet</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
             {% else %}
             <span class="text-slate-400">—</span>
             {% endif %}
@@ -163,14 +310,26 @@
     </table>
   </div>
 
+  <!-- Pagination Bar -->
   {% if page_obj.has_other_pages %}
-  <nav class="flex items-center justify-between text-xs">
-    <span class="text-slate-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-    <div class="flex gap-2">
-      {% if page_obj.has_previous %}<a class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&teacher_id={{ filters.teacher_id }}&test_id={{ filters.test_id }}&paper_type={{ filters.paper_type }}&exam_structure={{ filters.exam_structure }}&status={{ filters.status }}">Previous</a>{% endif %}
-      {% if page_obj.has_next %}<a class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&teacher_id={{ filters.teacher_id }}&test_id={{ filters.test_id }}&paper_type={{ filters.paper_type }}&exam_structure={{ filters.exam_structure }}&status={{ filters.status }}">Next</a>{% endif %}
+  <nav class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs pt-2">
+    <span class="text-slate-500 font-medium">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div class="flex items-center gap-2">
+      {% if page_obj.has_previous %}
+      <a class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 font-bold transition flex items-center gap-1.5" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&teacher_id={{ filters.teacher_id }}&test_id={{ filters.test_id }}&paper_type={{ filters.paper_type }}&exam_structure={{ filters.exam_structure }}&status={{ filters.status }}">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        <span>Previous</span>
+      </a>
+      {% endif %}
+      {% if page_obj.has_next %}
+      <a class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 font-bold transition flex items-center gap-1.5" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&teacher_id={{ filters.teacher_id }}&test_id={{ filters.test_id }}&paper_type={{ filters.paper_type }}&exam_structure={{ filters.exam_structure }}&status={{ filters.status }}">
+        <span>Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </a>
+      {% endif %}
     </div>
   </nav>
   {% endif %}
+
 </div>
 {% endblock %}

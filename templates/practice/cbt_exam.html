@@ -131,6 +131,12 @@
           </div>
 
           <div class="flex items-center gap-2">
+            <!-- Visual Auto-Save Status Indicator -->
+            <span id="save-status-indicator" class="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-600 dark:text-emerald-400 bg-slate-50 dark:bg-navy-950 px-2 py-0.5 rounded-md border border-slate-200 dark:border-navy-800 transition-all">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="save-status-text">Saved ✓</span>
+            </span>
+
             <button type="button" 
                     onclick="toggleFlagReview()" 
                     id="flag-btn" 
@@ -313,7 +319,7 @@
       </div>
     </div>
 
-    <form method="post" action="{% url 'practice:finish_session' session.id %}" id="final-submit-form" class="space-y-3">
+    <form method="post" action="{% url 'practice:finish_session' session.id %}" id="final-submit-form" data-hx-boost="false" class="space-y-3">
       {% csrf_token %}
       <input type="hidden" name="total_time_spent" id="final-time-spent" value="{{ session.time_spent_seconds }}">
       
@@ -386,6 +392,24 @@
       el.classList.remove('border-brand-500', 'bg-brand-50/40', 'dark:bg-brand-950/20', 'ring-2', 'ring-brand-500');
     });
     radio.closest('.cbt-option-item').classList.add('border-brand-500', 'bg-brand-50/40', 'dark:bg-brand-950/20', 'ring-2', 'ring-brand-500');
+
+    // Visual save state indicator update
+    const saveIndicator = document.getElementById('save-status-text');
+    const saveDot = saveIndicator ? saveIndicator.previousElementSibling : null;
+    if (saveIndicator) {
+      saveIndicator.innerText = 'Saving...';
+      if (saveDot) saveDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+    }
+
+    // LocalStorage offline fallback buffer
+    try {
+      const localKey = 'cbt_answers_{{ session.id }}';
+      const stored = JSON.parse(localStorage.getItem(localKey) || '{}');
+      stored['{{ current_resp.id }}'] = radio.value;
+      localStorage.setItem(localKey, JSON.stringify(stored));
+    } catch (e) {
+      // Ignore private browsing storage quota exceptions
+    }
     
     // Auto-save choice via fetch to ensure no state is lost
     const form = document.getElementById('cbt-question-form');
@@ -403,8 +427,16 @@
           el.innerText = `${data.answered_count}/{{ total_count }} answered`;
         });
       }
+      if (saveIndicator) {
+        saveIndicator.innerText = 'Saved ✓';
+        if (saveDot) saveDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+      }
     }).catch(err => {
-      console.error('Failed to auto-save answer:', err);
+      console.warn('Network issue saving answer, cached in localStorage:', err);
+      if (saveIndicator) {
+        saveIndicator.innerText = 'Cached Offline ⚠️';
+        if (saveDot) saveDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+      }
     });
 
     // Update grid items visually

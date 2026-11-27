@@ -667,4 +667,44 @@ class TeacherStudentFullLifecycleTestCase(TestCase):
         # If output was formatted as table, check text; if json, parse
         self.assertIn("Student 1", cli_output)
 
+    def test_free_test_creation_and_student_start(self):
+        # 1. Create a free test
+        first_q = self.questions[0]
+        free_test = PaidTest.objects.create(
+            teacher=self.teacher,
+            title="Free Physics Diagnostic",
+            is_free=True,
+            price_kobo=0,
+            question_count=1,
+            time_limit_minutes=15,
+            randomization=PaidTest.Randomization.SHARED_SET,
+            fixed_question_ids=[first_q.pk],
+            is_published=True,
+        )
+        free_test.topics.add(first_q.topic)
+
+        # 2. View public landing page
+        client = self.client_class()
+        resp = client.get(reverse("monetization:public_test", args=[free_test.share_code]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "FREE ACCESS")
+        self.assertContains(resp, "Start Free Exam")
+
+        # 3. Submit student details to start free test
+        post_resp = client.post(
+            reverse("monetization:public_test", args=[free_test.share_code]),
+            {"name": "Free Student", "email": "free@student.org", "phone": "08011223344"},
+        )
+        # Should redirect directly into the practice session
+        self.assertEqual(post_resp.status_code, 302)
+        self.assertTrue("/practice/session/" in post_resp.url)
+
+        # 4. Check purchase record created as PAID with 0 fee and session attached
+        purchase = TestPurchase.objects.get(test=free_test, buyer_email="free@student.org")
+        self.assertEqual(purchase.status, TestPurchase.Status.PAID)
+        self.assertEqual(purchase.amount_kobo, 0)
+        self.assertIsNotNone(purchase.practice_session)
+        self.assertEqual(purchase.practice_session.status, PracticeSession.Status.IN_PROGRESS)
+
+
 

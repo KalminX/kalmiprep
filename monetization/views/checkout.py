@@ -47,6 +47,29 @@ def public_test(request, share_code):
                 platform_share_kobo=platform_share,
                 paystack_reference=reference,
             )
+
+            # Free test: bypass gateway completely, issue PIN and activate access immediately
+            if paid_test.is_free or paid_test.price_kobo == 0:
+                free_data = {
+                    "status": "success",
+                    "reference": reference,
+                    "amount": 0,
+                    "currency": "NGN",
+                    "id": f"free-{secrets.token_hex(6)}",
+                }
+                record_verified_payment(reference, free_data)
+                if not request.session.session_key:
+                    request.session.create()
+                grants = set(request.session.get("paid_test_purchases", []))
+                grants.add(str(purchase.pk))
+                request.session["paid_test_purchases"] = list(grants)
+                assign_round_robin_paper_type(purchase)
+
+                if paid_test.requires_approval and not paid_test.is_approved_for_start:
+                    return redirect("monetization:waiting_room", share_code=paid_test.share_code)
+                session = start_paid_test_attempt(purchase, request.session.session_key)
+                return redirect("practice:session_view", session_id=session.pk)
+
             # Demo Database Payment Bypass (No external Paystack required for testing)
             is_demo = (
                 request.POST.get("payment_mode") == "demo"
